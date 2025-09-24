@@ -1,0 +1,172 @@
+\documentclass[english, aspectratio=169,xcolor=dvipsnames]{beamer}
+\makeatletter
+\def\input@path{{theme/}}
+\makeatother
+\usetheme{CleanEasy}
+\usepackage{amsmath, amssymb}
+\usepackage{listings}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{minted}
+\usepackage{fix-cm}
+\usepackage{pifont}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz} 
+\usepackage{qtree}
+\usepackage{fancyvrb}
+\usetikzlibrary{positioning, shapes, arrows, calc, decorations.pathreplacing, arrows.meta, backgrounds, patterns, overlay-beamer-styles}
+
+\input{configs/title_page}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Context}
+  \begin{itemize}
+    \item Proofs in proof assistant like \textbf{Rocq} are used to formalize mathematics and verify programs using proof script.
+    \item Many of these proof scripts are \textbf{brittle} and difficult to maintain and reuse.
+    \item How can we improve some criteria such as modularity, automatisation and robustness of Rocq proof ? 
+    \end{itemize}
+  \end{frame}
+
+
+\begin{frame}{State of the art: transformations on Rocq code}
+
+  We found multiple examples of transformations on Rocq code, each with their own implementation:
+  \begin{itemize}
+      \item \textit{Towards Automatic Transformations of Coq Proof Scripts} \cite{magaud:hal-04328058}
+    
+  \item \textit{Designing Proof Deautomation in Rocq} \cite{shi:2025rocq}
+    
+  \item \textit{Post-processing Coq Proof Scripts to Make Them More Robust} \cite{LM2024}
+
+  \item \textit{Code Generation via Meta-programming in Dependently Typed Proof Assistants} \cite{AAA}
+  \end{itemize}
+
+  
+\end{frame}
+
+
+\begin{frame}{Rocq-ditto}
+
+    \begin{itemize}
+     \item Rocq AST\footnote{Abstract Syntax Tree} rewriting Ocaml library.
+     \item Use \emph{rocq-lsp} to get a Rocq AST from a file.
+     \item Allows for easy Rocq-AST rewriting by automatically moving other AST nodes when adding, removing or replacing a node.
+     \item Compatible with Ocaml standard library functions such as \textit{filter}, \textit{fold}, \textit{map}.
+     \item Dual representation of proof: proof-tree and linear structure.
+     \item Allow for speculative execution.
+     \item Quoting and unquoting functions.
+     \item Compatible with modern Rocq 9.0.0 and previous version back to 8.17.
+
+  \end{itemize}
+
+
+\end{frame}
+
+\begin{frame}{How to define a transformation with Rocq-ditto}
+
+    \begin{definition}
+      Transformation:
+      A transformation is a function $f$ that take a proof as input and return a list of transformation steps drawn from the set
+    \begin{align*}
+  &\{Remove(id),\ Replace(id,new\_node),\ Add(new\_node),\\
+  &Attach(new\_node,attach\_position,anchor\_id)\}
+    \end{align*}
+    \vspace*{-0.5cm}
+    \begin{itemize}
+      \item \textbf{Remove}($id$) : remove the node identified by $id$.
+      \item \textbf{Replace}($id$, \textit{new\_node}) : replace the node identified by $id$ with \textit{new\_node}
+        
+      \item \textbf{Add}(\textit{new\_node}) : add a new node to the AST
+      \item \textbf{Attach}(\textit{new\_node},\textit{attach\_position},\textit{anchor\_id}) : places $new\_node$ on a position relative to the node with the id $anchor\_id$.
+      \end{itemize}
+    \end{definition}
+  
+
+\end{frame}
+
+% 1 slide sur ce qui a été fait
+
+\begin{frame}[fragile]{Some current transformations}
+
+  \begin{itemize}
+  \item A transformation to replace \textit{auto} by the tactics computed by \textit{auto} .
+  \item A transformation to replace multiple consecutive call to \textit{intro} by a single \textit{intros} call.
+  \item A transformation to remove unnecessary tactics in a proof.
+  \item A transformation to replace call to \textit{intros} with \textit{intros V$_{1 }$  V$_{2}$ \dots V$_{n}$  } where each $V_{i}$ corresponds to a variable automatically introduced by \textit{intros}.
+  \end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]{Zoom on a Transformation: Replacing \textit{intros} with \textit{intros V$_{1 }$  V$_{2}$ \dots V$_{n}$  }}
+  \vspace{0.4cm}
+
+  \textbf{Identifying \textit{intros} tactics:}
+  \begin{itemize}
+    \item Quote each proof node and check if its string representation is ``\textit{intros}''.
+    \item \textit{Intros} automatically introduces variables into the context.
+  \end{itemize}
+
+  \vspace{0.4cm}
+
+  \textbf{Extracting new variables:}
+  \begin{itemize}
+    \item For each node, track proof states before and after execution.
+    \item $V_{\text{prev}}$: variables before; $V_{\text{intros}}$: variables after.
+    \item New variables $= V_{\text{intros}} \setminus V_{\text{prev}}$.
+  \end{itemize}
+
+  \vspace{0.4cm}
+
+  \textbf{Constructing new steps:}
+  \begin{itemize}
+    \item Concatenate names of new variables to ``intros''.
+    \item Quote into an AST node and wrap in a $Replace$ step.
+    \item Final result: list of $Replace$ steps for each \textit{intros} tactic.
+  \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Conclusion}
+
+\begin{block}{Summary}
+\begin{itemize}
+  \item Goal : Improve the maintenance and robustness of Rocq proof automatically.
+  \item Our solution : Automated transformation of Rocq proof defined by the user.
+  \item Results : A library allowing users to write transformations and some simple transformations examples.
+\end{itemize}
+\end{block}
+
+\vspace{0.5cm}
+\huge Thanks you for your attention,
+\huge do you have any questions ?
+
+
+\end{frame}
+
+
+
+
+\begin{frame}{References}
+\footnotesize
+\bibliographystyle{plain}
+%\bibliography{reference}
+\end{frame}
+
+\end{document}
+
+
+
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% jinx-languages: "en"
+%%% End:
