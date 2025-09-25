@@ -40,14 +40,14 @@
 
   We found multiple examples of transformations on Rocq code, each with their own implementation:
   \begin{itemize}
-      \item \textit{Towards Automatic Transformations of Coq Proof Scripts} \cite{magaud:hal-04328058}
+      \item \textit{Towards Automatic Transformations of Coq Proof Scripts}       \cite{magaud:hal-04328058} % Magaud
     
-  \item \textit{Designing Proof Deautomation in Rocq} \cite{shi:2025rocq}
+  \item \textit{Designing Proof Deautomation in Rocq} \cite{shi:2025rocq} % Shi et al.
     
-  \item \textit{Post-processing Coq Proof Scripts to Make Them More Robust} \cite{LM2024}
+  \item \textit{Post-processing Coq Proof Scripts to Make Them More Robust} \cite{lozach:LM2024} % Titouan Lozac'h and Nicolas Magaud
 
-  \item \textit{Code Generation via Meta-programming in Dependently Typed Proof Assistants} \cite{AAA}
-  \end{itemize}
+  \item \textit{Code Generation via Meta-programming in Dependently Typed Proof Assistants} \cite{bouverot-dupuisCodeGenerationMetaprogramming2025}
+  \end{itemize} % Bouverot-Dupuis Mathis and Forster Yannick
 
   
 \end{frame}
@@ -57,7 +57,7 @@
 
     \begin{itemize}
      \item Rocq AST\footnote{Abstract Syntax Tree} rewriting Ocaml library.
-     \item Use \emph{rocq-lsp} to get a Rocq AST from a file.
+     \item Use \emph{rocq-lsp}~\cite{rocq:rocq-lsp} to get a Rocq AST from a file. % Emilio Jesús Gallego Arias
      \item Allows for easy Rocq-AST rewriting by automatically moving other AST nodes when adding, removing or replacing a node.
      \item Compatible with Ocaml standard library functions such as \textit{filter}, \textit{fold}, \textit{map}.
      \item Dual representation of proof: proof-tree and linear structure.
@@ -145,7 +145,7 @@
 \end{block}
 
 \vspace{0.5cm}
-\huge Thanks you for your attention,
+\huge Thank you for your attention,
 \huge do you have any questions ?
 
 
@@ -157,7 +157,7 @@
 \begin{frame}{References}
 \footnotesize
 \bibliographystyle{plain}
-%\bibliography{reference}
+\bibliography{references}
 \end{frame}
 
 \end{document}
