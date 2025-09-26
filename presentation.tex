@@ -56,7 +56,8 @@
 \begin{frame}{Rocq-ditto}
 
     \begin{itemize}
-     \item Rocq AST\footnote{Abstract Syntax Tree} rewriting Ocaml library.
+    \item Rocq AST\footnote{Abstract Syntax Tree} rewriting Ocaml library.
+     \item source to source transformations.
      \item Use \emph{rocq-lsp}~\cite{rocq:rocq-lsp} to get a Rocq AST from a file. % Emilio Jesús Gallego Arias
      \item Allows for easy Rocq-AST rewriting by automatically moving other AST nodes when adding, removing or replacing a node.
      \item Compatible with Ocaml standard library functions such as \textit{filter}, \textit{fold}, \textit{map}.
@@ -100,10 +101,83 @@
   \item A transformation to replace \textit{auto} by the tactics computed by \textit{auto} .
   \item A transformation to replace multiple consecutive call to \textit{intro} by a single \textit{intros} call.
   \item A transformation to remove unnecessary tactics in a proof.
-  \item A transformation to replace call to \textit{intros} with \textit{intros V$_{1 }$  V$_{2}$ \dots V$_{n}$  } where each $V_{i}$ corresponds to a variable automatically introduced by \textit{intros}.
+  \item A transformation to replace call to tactics creating fresh variables such as \textit{intros} with \textit{intros V$_{1 }$  V$_{2}$ \dots V$_{n}$  } where each $V_{i}$ corresponds to a variable automatically introduced by the tactic.
   \end{itemize}
 
 \end{frame}
+
+\begin{frame}[fragile]{Zoom on a Transformation: Replacing tactics introducing fresh variables automatically with a fixed version}
+
+  \begin{tabular}{@{}p{0.48\textwidth}@{\hspace{0.04\textwidth}}|p{0.48\textwidth}@{}}
+\begin{minipage}[c]{\linewidth}
+\begin{minted}[, escapeinside=||]{coq}
+Theorem fact_grow_weak :
+ forall n m : |$\mathbb{N}$|,
+ n < m ->  n! <= m!.
+Proof.
+  induction m.
+  lia.
+  simpl.
+  intros.
+  inversion H.
+  lia.
+  lia.
+Qed.
+\end{minted}
+\end{minipage}
+&
+\begin{minipage}[c]{\linewidth}
+\begin{minted}[, escapeinside=@@]{coq}
+Theorem fact_grow_weak_ :
+ forall n m : @$\mathbb{N}$@,
+ n < m ->  n! <= m!.
+Proof.
+  induction m as [|m IHm].
+  lia.
+  simpl.
+  intros H.
+  inversion H as [|m0 H1 H0].
+  lia.
+  lia.
+Qed.
+\end{minted}
+\end{minipage}
+\\
+\textbf{Automatically introduced variables}
+&
+\textbf{Fixed variables names}
+\end{tabular}
+
+  
+\end{frame}
+
+\begin{frame}[fragile]{Using speculative execution to get the variables before and after a tactic execution}
+
+
+  Let $r(\text{State}(S), \text{\textit{tactic}})$ be a pure function that take a state $\text{State}(S)$ and returns a new state $\text{State}(S_{1})$ equal to the state after apply \textit{tactic} to $S$.
+
+  \vspace*{0.3cm}
+  
+  \textbf{Idea:} For each tactic \(L_i\) in a proof \(L=[L_1,\dots,L_n]\), compute
+  \begin{itemize}
+    \item $\text{State}(L_{i})$
+    \item $\text{State}(L_{i+1})$
+  \end{itemize}
+
+  \vspace*{0.3cm}
+  \textbf{Method:}
+  \begin{itemize}
+    \item Take the proof state after \(L_1,\dots,L_{i-1}\).
+    \item Run \(L_i\) on that proof state to get the new state.
+    \item Extract variable names before/after.
+
+  \end{itemize}
+
+
+
+\end{frame}
+
+
 
 \begin{frame}[fragile]{Zoom on a Transformation: Replacing \textit{intros} with \textit{intros V$_{1 }$  V$_{2}$ \dots V$_{n}$  }}
   \vspace{0.4cm}
@@ -143,6 +217,8 @@
   \item Results : A library allowing users to write transformations and some simple transformations examples.
 \end{itemize}
 \end{block}
+
+\url{https://github.com/blackbird1128/coq-ditto}
 
 \vspace{0.5cm}
 \huge Thank you for your attention,
